@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swot-email-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-07-15",
+  "vars": {
+    // Set HCAPTCHA_SITEKEY and HCAPTCHA_SECRET as Cloudflare secrets to enable protection.
+    "HCAPTCHA_SITEKEY": ""
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "swot-email-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "docker:build": "docker build -t swot-email-api .",
+    "start": "tsx src/node.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "hono": "^4.9.0",
+    "jbs-swot-email": "^1.0.0",
+    "tsx": "^4.20.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250715.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.28.0"
+  }
+}
