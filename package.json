@@ -12,7 +12,7 @@
   "dependencies": {
     "@hono/node-server": "^1.19.0",
     "hono": "^4.9.0",
-    "jbs-swot-email": "^1.0.0",
+    "jbs-swot-email": "0.2.4",
     "tsx": "^4.20.0"
   },
   "devDependencies": {
