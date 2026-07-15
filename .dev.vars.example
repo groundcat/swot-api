@@ -1,3 +1,4 @@
 # Leave both unset to disable hCaptcha locally.
 HCAPTCHA_SITEKEY=
 HCAPTCHA_SECRET=
+ALLOW_DATA_DOWNLOADS=false

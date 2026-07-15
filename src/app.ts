@@ -1,10 +1,49 @@
 import { Hono } from "hono";
-import { school_name, school_name_primary, verify } from "jbs-swot-email";
+import { tree } from "./generated/swot-tree";
 import { page } from "./page";
 
-export type Env = { HCAPTCHA_SITEKEY?: string; HCAPTCHA_SECRET?: string };
+export type Env = { HCAPTCHA_SITEKEY?: string; HCAPTCHA_SECRET?: string; ALLOW_DATA_DOWNLOADS?: string; ASSETS?: { fetch(request: Request): Promise<Response> } };
 
 type LookupRequest = { email?: unknown; hcaptchaToken?: unknown };
+type Tree = Record<string, Tree | string[]>;
+const namesKey = "_n_";
+const stoplist = "_S_";
+const abused = "_A_";
+
+function lookup(domain: string) {
+  const labels = domain.toLowerCase().split(".");
+  for (let start = 0; start < labels.length; start++) {
+    let node: Tree | string[] = tree as unknown as Tree;
+    for (const label of labels.slice(start).reverse()) {
+      if (Array.isArray(node) || !node[label]) break;
+      node = node[label];
+    }
+    if (Array.isArray(node)) return node;
+    if (node && Array.isArray(node[namesKey])) return node[namesKey] as string[];
+  }
+  return null;
+}
+
+async function verify(email: string) {
+  const result = lookup(domainFromEmail(email));
+  if (!result) return { valid: false, status: "invalid" as const };
+  if (result.length === 1 && result[0] === stoplist) return { valid: false, status: "stoplist" as const };
+  if (result.length === 1 && result[0] === abused) return { valid: false, status: "abused" as const };
+  return { valid: true, status: "valid" as const };
+}
+
+async function school_name(email: string) {
+  const result = lookup(domainFromEmail(email));
+  return !result || (result.length === 1 && (result[0] === stoplist || result[0] === abused)) ? null : result;
+}
+
+async function school_name_primary(email: string) { return (await school_name(email))?.[0] ?? null; }
+
+function domainFromEmail(email: string) {
+  const normalized = email.trim().toLowerCase();
+  const at = normalized.lastIndexOf("@");
+  return at > 0 && at < normalized.length - 1 ? normalized.slice(at + 1) : "";
+}
 
 async function verifyCaptcha(token: string | undefined, siteKey: string | undefined, secret: string | undefined) {
   if (!siteKey || !secret) return true;
@@ -37,8 +76,12 @@ function api(app: Hono<{ Bindings: Env }>) {
 
 export function createApp() {
   const app = new Hono<{ Bindings: Env }>();
-  app.get("/", (c) => c.html(page(c.env?.HCAPTCHA_SITEKEY)));
+  app.get("/", (c) => c.html(page(c.env?.HCAPTCHA_SITEKEY, c.env?.ALLOW_DATA_DOWNLOADS === "true")));
   app.get("/health", (c) => c.json({ ok: true }));
+  app.get("/downloads/:file", async (c) => {
+    if (c.env?.ALLOW_DATA_DOWNLOADS !== "true" || !c.env.ASSETS) return c.notFound();
+    return c.env.ASSETS.fetch(c.req.raw);
+  });
   api(app);
   return app;
 }

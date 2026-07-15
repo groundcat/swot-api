@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "generate:data": "node scripts/generate-data.mjs",
     "dev": "wrangler dev",
+    "predeploy": "npm run generate:data",
     "deploy": "wrangler deploy",
     "docker:build": "docker build -t swot-email-api .",
     "start": "tsx src/node.ts"

@@ -23,11 +23,20 @@ Statuses are `valid`, `stoplist`, `abused`, and `invalid`. School-name lookups r
 
 Use the same values in `.dev.vars` for local development. hCaptcha is disabled unless **both** values are present.
 
+### Optional dataset downloads
+
+Each deployment build runs `npm run generate:data` before the Worker is published. It generates the complete valid-domain list once from the installed SWoT package:
+
+- `public/schools.txt` — one valid domain per line
+- `public/schools.json` — every valid domain with all school names and its primary name
+
+Set `ALLOW_DATA_DOWNLOADS=true` as a Cloudflare Worker variable or Docker environment variable to show the links in the UI and allow `/downloads/schools.txt` and `/downloads/schools.json`. It is disabled by default; the files are never generated per download request.
+
 ## Docker / Node
 
 ```sh
 docker build -t swot-email-api .
-docker run -p 3000:3000 -e HCAPTCHA_SITEKEY=... -e HCAPTCHA_SECRET=... swot-email-api
+docker run -p 3000:3000 -e HCAPTCHA_SITEKEY=... -e HCAPTCHA_SECRET=... -e ALLOW_DATA_DOWNLOADS=true swot-email-api
 ```
 
 Omit the two environment variables to disable hCaptcha. The container serves the UI and API on port `3000`.
